@@ -98,6 +98,7 @@ input:focus-visible{outline:3px solid color-mix(in srgb,var(--focus) 40%,transpa
 .sticky{position:fixed;left:0;right:0;bottom:0;background:var(--navy);color:#fff;padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;justify-content:center;align-items:center;gap:14px;z-index:5}
 .sticky .btn{background:#fff;color:var(--navy);min-height:40px}
 footer{padding:20px 0 90px;font-size:13px}
+.note{margin:8px 0 0;font-size:13px;color:var(--muted);text-align:center}
 .warn{background:#7a1d18;color:#fff;font-size:14px}.warn .wrap{padding-top:10px;padding-bottom:10px}.warn ul{margin:4px 0 0;padding-left:18px}
 @media(max-width:600px){.inline{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.inline .btn{grid-column:1/-1}.date{font-size:17px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -140,6 +141,7 @@ footer{padding:20px 0 90px;font-size:13px}
       <li><b>신청</b>은 각 레슨 시작(<span id="ruleStart">일 07:30</span>) 전까지 받아요. 자리가 다 차면 마감되고, 취소가 나오면 그만큼 다시 열려요.</li>
       <li><b>취소</b>는 <span id="ruleCancel">레슨 전날 0시, 즉 <b>금요일 밤 12시</b></span>까지만 돼요.</li>
       <li><b>비밀번호 4자리</b>는 조회·취소할 때 필요해요. 여러 회차를 신청할 땐 같은 비밀번호를 써 주세요.</li>
+      <li>신청·취소 버튼을 누른 뒤 <b>반영까지 수 분이 소요될 수 있어요.</b> 결과 메시지가 뜰 때까지 기다려 주시고, 버튼을 여러 번 누르지 마세요.</li>
     </ul>
   </section>
 
@@ -161,6 +163,7 @@ footer{padding:20px 0 90px;font-size:13px}
           <input id="regPin2" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></div>
       </div>
       <button class="btn wide" id="regBtn" type="submit">신청하기</button>
+      <p class="note">버튼을 누른 뒤 반영까지 수 분이 소요될 수 있어요. 결과가 나올 때까지 기다려 주세요.</p>
     </form>
     <div id="regMsg" class="msg" hidden></div>
   </section>
@@ -423,7 +426,7 @@ async function loadMine(name, pin, quiet) {
   render();
 }
 
-async function busy(btn, fn) { const txt = btn.textContent; btn.disabled = true; btn.textContent = '처리 중…'; try { await fn(); } finally { btn.textContent = txt; btn.disabled = false; renderPicked(); } }
+async function busy(btn, fn) { const txt = btn.textContent; btn.disabled = true; btn.textContent = '처리 중… 잠시만 기다려 주세요'; try { await fn(); } finally { btn.textContent = txt; btn.disabled = false; renderPicked(); } }
 
 /* ===== 이벤트 ===== */
 $('sessions').addEventListener('click', e => {
@@ -466,7 +469,7 @@ $('mineList').addEventListener('click', async e => {
   const b = e.target.closest('[data-cancel]'); if (!b) return;
   const id = b.dataset.cancel;
   if (state.confirm !== id) { state.confirm = id; renderMine(); clearTimeout(confirmTimer); confirmTimer = setTimeout(() => { state.confirm = null; renderMine(); }, 4000); return; }
-  state.confirm = null; b.disabled = true; b.textContent = '취소 중…';
+  state.confirm = null; b.disabled = true; b.textContent = '취소 중… 잠시만요';
   const r = await call('cancel', {sessionId: id, name: state.mine.name, pin: state.mine.pin});
   await refresh();
   await loadMine(state.mine.name, state.mine.pin, true);
