@@ -21,11 +21,12 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
 h1,h2,.round,.count b{font-family:"Gothic A1","Noto Sans KR",sans-serif}
 .wrap{max-width:720px;margin:0 auto;padding:0 16px}
 .hero{background:var(--navy);color:#fff;padding:28px 0 26px;position:relative;overflow:hidden}
-.hero::after{content:"";position:absolute;right:-70px;top:-60px;width:230px;height:230px;border-radius:50%;border:2px dashed rgba(255,106,95,.55);box-shadow:inset 0 0 0 26px rgba(255,255,255,.04)}
+.hero::after{content:"";position:absolute;right:-70px;top:-60px;width:230px;height:230px;border-radius:50%;border:2px dashed rgba(255,106,95,.45);box-shadow:inset 0 0 0 26px rgba(255,255,255,.04)}
+.hero .wrap{position:relative;z-index:1}
 .club{margin:0 0 6px;font-size:14px;color:#c9d3ea}
 h1{margin:0;font-size:clamp(30px,7vw,40px);line-height:1.08;font-weight:800;text-wrap:balance}
 .meta{display:flex;flex-wrap:wrap;gap:6px 18px;margin:14px 0 0;padding:0;list-style:none;font-size:15px;color:#dfe6f6}
@@ -59,7 +60,7 @@ h2{font-size:20px;margin:0 0 10px;font-weight:700}
 .bar{height:5px;margin:0 14px;border-radius:9px;background:var(--line);overflow:hidden}
 .bar i{display:block;height:100%;background:var(--ok);border-radius:9px}
 .st-few .bar i{background:var(--warn)}.st-full .bar i{background:var(--red)}
-.toggle{all:unset;display:block;padding:8px 14px 10px;font-size:13px;color:var(--muted);cursor:pointer}
+.toggle{all:unset;display:block;box-sizing:border-box;width:100%;min-height:44px;padding:12px 14px 12px;font-size:13px;color:var(--muted);cursor:pointer}
 .toggle:focus-visible{outline:2px solid var(--focus)}
 .names{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0 14px 14px;list-style:none;counter-reset:n}
 .names li{counter-increment:n;font-size:14px;background:var(--panel);border-radius:8px;padding:3px 9px}
@@ -81,7 +82,7 @@ input:focus-visible{outline:3px solid color-mix(in srgb,var(--focus) 40%,transpa
 .msg{margin-top:14px;border-radius:10px;padding:10px 12px;font-size:15px;background:var(--panel)}
 .msg.bad{background:color-mix(in srgb,var(--red) 12%,transparent)}
 .msg.good{background:color-mix(in srgb,var(--ok) 12%,transparent)}
-.msg ul{margin:4px 0 0;padding-left:18px}
+.msg ul{margin:4px 0 0;padding:0;list-style:none}
 .msg .x{color:var(--red)}.msg .o{color:var(--ok)}
 .inline{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:8px;align-items:end}
 .inline label{margin:0}
@@ -100,7 +101,8 @@ input:focus-visible{outline:3px solid color-mix(in srgb,var(--focus) 40%,transpa
 footer{padding:20px 0 90px;font-size:13px}
 .note{margin:8px 0 0;font-size:13px;color:var(--muted);text-align:center}
 .warn{background:#7a1d18;color:#fff;font-size:14px}.warn .wrap{padding-top:10px;padding-bottom:10px}.warn ul{margin:4px 0 0;padding-left:18px}
-@media(max-width:600px){.inline{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.inline .btn{grid-column:1/-1}.date{font-size:17px}}
+@media(max-width:600px){.inline{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.inline .btn{grid-column:1/-1}.date{font-size:17px}
+  .hero{padding:22px 0 20px}.hero::after{width:170px;height:170px;right:-80px;top:-70px}.rules{font-size:15px}.rules li{margin:2px 0}section{margin:18px 0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -138,10 +140,10 @@ footer{padding:20px 0 90px;font-size:13px}
 <main class="wrap">
   <section class="panel">
     <ul class="rules">
-      <li><b>신청</b>은 각 레슨 시작(<span id="ruleStart">일 07:30</span>) 전까지 받아요. 자리가 다 차면 마감되고, 취소가 나오면 그만큼 다시 열려요.</li>
-      <li><b>취소</b>는 <span id="ruleCancel">레슨 전날 0시, 즉 <b>금요일 밤 12시</b></span>까지만 돼요.</li>
-      <li><b>비밀번호 4자리</b>는 조회·취소할 때 필요해요. 여러 회차를 신청할 땐 같은 비밀번호를 써 주세요.</li>
-      <li>신청·취소 버튼을 누른 뒤 <b>반영까지 수 분이 소요될 수 있어요.</b> 결과 메시지가 뜰 때까지 기다려 주시고, 버튼을 여러 번 누르지 마세요.</li>
+      <li><b>신청</b>: 레슨 시작(<span id="ruleStart">일 07:30</span>) 전까지 선착순. 취소가 나오면 자리가 다시 열려요.</li>
+      <li><b>취소</b>: <span id="ruleCancel">레슨 전날 0시, 즉 <b>금요일 밤 12시</b></span>까지</li>
+      <li><b>비밀번호 4자리</b>: 조회·취소할 때 필요해요. 여러 회차는 같은 비밀번호로.</li>
+      <li>버튼을 누른 뒤 <b>반영까지 수 분이 소요될 수 있어요.</b> 결과가 뜰 때까지 기다려 주세요.</li>
     </ul>
   </section>
 
@@ -333,6 +335,7 @@ function checkAdmin() {
 /* ===== 화면 ===== */
 const state = {sessions: [], skew: 0, capacity: DEMO.CAPACITY, selected: new Set(), open: new Set(), mine: null, confirm: null, loaded: false};
 const nowEst = () => Date.now() + state.skew;
+let formOnScreen = false;   // 신청 폼이 화면에 보이면 하단 바를 숨김
 const byId = () => Object.fromEntries(state.sessions.map(s => [s.id, s]));
 
 function statusOf(s, t) {
@@ -365,7 +368,7 @@ function renderSessions() {
       <button class="main" type="button" data-pick="${esc(s.id)}" ${st.sel ? '' : 'disabled'} aria-pressed="${sel}">
         <span class="chk" aria-hidden="true"></span>
         <span><span class="round">${s.no}회차</span><span class="date">${fmtDay(s.start)}</span>
-          <span class="sub">${fmtTime(s.start)}–${fmtTime(s.end)} · <span style="white-space:nowrap">취소 ${fmtCancelBy(s.cancelBy)}까지</span></span></span>
+          <span class="sub">취소 ${fmtCancelBy(s.cancelBy)}까지</span></span>
         <span class="side"><span class="badge">${st.label}</span><span class="count"><b>${s.count}</b> / ${cap}</span></span>
       </button>
       <div class="bar"><i style="width:${Math.min(100, s.count / cap * 100)}%"></i></div>
@@ -382,7 +385,7 @@ function renderPicked() {
     : '<span class="muted" style="background:none;padding:0">위에서 참가할 회차를 골라 주세요 (여러 개 가능)</span>';
   $('regBtn').disabled = !ids.length;
   $('regBtn').textContent = ids.length ? `${ids.length}개 회차 신청하기` : '신청하기';
-  $('sticky').hidden = !ids.length;
+  $('sticky').hidden = !ids.length || formOnScreen;
   $('stickyText').textContent = `${ids.length}개 회차 선택됨`;
 }
 
@@ -476,7 +479,9 @@ $('mineList').addEventListener('click', async e => {
   msg($('mineMsg'), r.ok ? 'good' : 'bad', esc(r.message));
 });
 
-$('stickyBtn').addEventListener('click', () => { $('formCard').scrollIntoView({behavior: 'smooth', block: 'start'}); setTimeout(() => $('regName').focus({preventScroll: true}), 400); });
+$('stickyBtn').addEventListener('click', () => { $('formCard').scrollIntoView({block: 'start'}); if (!$('regName').value) $('regName').focus({preventScroll: true}); });
+const formObs = new IntersectionObserver(es => { formOnScreen = es[0].isIntersecting; renderPicked(); }, {rootMargin: '0px 0px -80px 0px'});
+formObs.observe($('formCard'));
 
 /* ===== 데모 패널 ===== */
 function renderDemo() {
