@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>동계레슨 참가 신청</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@500;700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 동아리 공지처럼 담백하고 친근하게, 폰에서 10초 안에 신청 끝
+   IDEA: 야구공 실밥 + 출석 명단표. 회차 카드가 곧 명단 한 장
+   PICTURE: 8회차 카드 목록 자체(정원 막대, 남은 자리)
+   COLOUR and TYPE: 흰 바탕, 짙은 남색 잉크/헤더 필드, 실밥 빨강 하나. Gothic A1 + Noto Sans KR
+   LAYOUT: 한 열, 최대 720px. 헤더 → 규칙 → 회차 → 신청 → 내 신청 */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0f1420);--panel:light-dark(#f4f5f8,#171d2b);--card:light-dark(#ffffff,#1b2232);
+  --ink:light-dark(#141a2a,#e8ebf2);--muted:light-dark(#5d6577,#9aa3b5);--line:light-dark(#e1e4ea,#2a3245);
+  --navy:#16233f;--navy2:#23365f;--red:light-dark(#c8302b,#ff6a5f);--ok:light-dark(#18794e,#4cc38a);--warn:light-dark(#a15c00,#f0a64a);
+  --sel:light-dark(#eaf0ff,#22304f);--btn:light-dark(#16233f,#3a5ba8);--focus:light-dark(#2f5bd3,#8fb0ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip}
+h1,h2,.round,.count b{font-family:"Gothic A1","Noto Sans KR",sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+.hero{background:var(--navy);color:#fff;padding:28px 0 26px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-70px;top:-60px;width:230px;height:230px;border-radius:50%;border:2px dashed rgba(255,106,95,.55);box-shadow:inset 0 0 0 26px rgba(255,255,255,.04)}
+.club{margin:0 0 6px;font-size:14px;color:#c9d3ea}
+h1{margin:0;font-size:clamp(30px,7vw,40px);line-height:1.08;font-weight:800;text-wrap:balance}
+.meta{display:flex;flex-wrap:wrap;gap:6px 18px;margin:14px 0 0;padding:0;list-style:none;font-size:15px;color:#dfe6f6}
+.meta b{color:#fff}
+section{margin:22px 0}
+h2{font-size:20px;margin:0 0 10px;font-weight:700}
+.panel{background:var(--panel);border-radius:14px;padding:16px 18px}
+.rules{margin:0;padding-left:18px}.rules li{margin:4px 0}
+.muted{color:var(--muted)}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.head span{font-size:13px}
+.list{display:grid;gap:10px}
+.sess{background:var(--card);border:1.5px solid var(--line);border-radius:14px;overflow:hidden;transition:border-color .15s,background .15s}
+.sess.is-sel{border-color:var(--focus);background:var(--sel)}
+.main{all:unset;box-sizing:border-box;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;padding:14px 14px 10px;cursor:pointer}
+.main:focus-visible{outline:3px solid var(--focus);outline-offset:-3px;border-radius:12px}
+.main[disabled]{cursor:default}
+.chk{width:24px;height:24px;border-radius:7px;border:2px solid var(--line);display:grid;place-items:center}
+.is-sel .chk{background:var(--focus);border-color:var(--focus)}
+.is-sel .chk::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
+.main[disabled] .chk{opacity:.35}
+.round{font-size:13px;font-weight:700;color:var(--red)}
+.date{display:block;font-size:18px;font-weight:700;line-height:1.25}
+.sub{display:block;font-size:13px;color:var(--muted)}
+.side{text-align:right;white-space:nowrap}
+.badge{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+.st-few .badge{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
+.st-full .badge,.st-closed .badge,.st-done .badge,.st-soon .badge{background:color-mix(in srgb,var(--muted) 16%,transparent);color:var(--muted)}
+.count{display:block;font-size:14px;color:var(--muted);margin-top:2px}.count b{font-size:20px;color:var(--ink)}
+.st-done,.st-closed{opacity:.6}
+.bar{height:5px;margin:0 14px;border-radius:9px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok);border-radius:9px}
+.st-few .bar i{background:var(--warn)}.st-full .bar i{background:var(--red)}
+.toggle{all:unset;display:block;padding:8px 14px 10px;font-size:13px;color:var(--muted);cursor:pointer}
+.toggle:focus-visible{outline:2px solid var(--focus)}
+.names{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0 14px 14px;list-style:none;counter-reset:n}
+.names li{counter-increment:n;font-size:14px;background:var(--panel);border-radius:8px;padding:3px 9px}
+.names li::before{content:counter(n) ". ";color:var(--muted);font-size:12px}
+.names li.me{outline:2px solid var(--focus)}
+.names li.empty::before{content:""}
+label{display:block;font-size:14px;font-weight:500;margin:12px 0 0}
+input{display:block;width:100%;margin-top:5px;font:inherit;font-size:16px;padding:11px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+input:focus-visible{outline:3px solid color-mix(in srgb,var(--focus) 40%,transparent);border-color:var(--focus)}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.btn{font:inherit;font-weight:700;font-size:16px;min-height:46px;padding:0 18px;border-radius:11px;border:0;cursor:pointer;background:var(--btn);color:#fff}
+.btn:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.btn[disabled]{opacity:.45;cursor:default}
+.btn.wide{width:100%;margin-top:16px}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line);min-height:38px;font-size:14px}
+.btn.danger{background:var(--red);color:#fff;min-height:38px;font-size:14px}
+.picked{display:flex;flex-wrap:wrap;gap:6px;font-size:14px}
+.picked span{background:var(--sel);border-radius:8px;padding:3px 9px;font-weight:500}
+.msg{margin-top:14px;border-radius:10px;padding:10px 12px;font-size:15px;background:var(--panel)}
+.msg.bad{background:color-mix(in srgb,var(--red) 12%,transparent)}
+.msg.good{background:color-mix(in srgb,var(--ok) 12%,transparent)}
+.msg ul{margin:4px 0 0;padding-left:18px}
+.msg .x{color:var(--red)}.msg .o{color:var(--ok)}
+.inline{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:8px;align-items:end}
+.inline label{margin:0}
+.mine{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.mine li{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--panel);border-radius:10px;padding:10px 12px}
+.mine small{display:block;color:var(--muted);font-size:13px}
+.demo{background:light-dark(#fff6d9,#2c2614);border-bottom:1px solid light-dark(#f0dc9a,#4a3f1d);font-size:14px}
+.demo .wrap{padding-top:10px;padding-bottom:10px}
+.demo summary{cursor:pointer;font-weight:700}
+.demo .now{font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips button{font:inherit;font-size:13px;min-height:34px;padding:0 10px;border-radius:8px;border:1px solid light-dark(#e3cd85,#5a4c22);background:var(--card);color:var(--ink);cursor:pointer}
+.chips input{width:auto;display:inline-block;margin:0;padding:5px 8px;font-size:14px}
+.sticky{position:fixed;left:0;right:0;bottom:0;background:var(--navy);color:#fff;padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;justify-content:center;align-items:center;gap:14px;z-index:5}
+.sticky .btn{background:#fff;color:var(--navy);min-height:40px}
+footer{padding:20px 0 90px;font-size:13px}
+.warn{background:#7a1d18;color:#fff;font-size:14px}.warn .wrap{padding-top:10px;padding-bottom:10px}.warn ul{margin:4px 0 0;padding-left:18px}
+@media(max-width:600px){.inline{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.inline .btn{grid-column:1/-1}.date{font-size:17px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="demo" class="demo" hidden>
+  <div class="wrap">
+    <details>
+      <summary>데모 모드: 이 브라우저에만 저장돼요 · 기준 시각 <span class="now" id="demoNow"></span></summary>
+      <p style="margin:6px 0 0">시각을 옮겨서 신청·취소 마감 규칙을 테스트해 보세요. 샘플 신청자의 비밀번호는 모두 1234예요.</p>
+      <div class="chips" id="demoPresets"></div>
+      <div class="chips">
+        <input type="datetime-local" id="demoCustom" aria-label="가상 시각 (한국 시간)">
+        <button type="button" id="demoApply">이 시각으로</button>
+        <button type="button" id="demoSeed">샘플 신청자 채우기</button>
+        <button type="button" id="demoReset">데이터 초기화</button>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div id="adminWarn" class="warn" hidden></div>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="club">공대야구부 · 2027 겨울</p>
+    <h1>동계 레슨 참가 신청</h1>
+    <ul class="meta">
+      <li><b>HK베이스볼</b> 봉천동</li>
+      <li>매주 일요일 <b id="hdrTime">07:30–09:30</b></li>
+      <li>회차당 <b id="hdrCap">12명</b> 선착순</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="panel">
+    <ul class="rules">
+      <li><b>신청</b>은 각 레슨 시작(<span id="ruleStart">일 07:30</span>) 전까지 받아요. 자리가 다 차면 마감되고, 취소가 나오면 그만큼 다시 열려요.</li>
+      <li><b>취소</b>는 <span id="ruleCancel">레슨 전날 0시, 즉 <b>금요일 밤 12시</b></span>까지만 돼요.</li>
+      <li><b>비밀번호 4자리</b>는 조회·취소할 때 필요해요. 여러 회차를 신청할 땐 같은 비밀번호를 써 주세요.</li>
+    </ul>
+  </section>
+
+  <section>
+    <div class="head"><h2>회차 선택</h2><span class="muted" id="clock"></span></div>
+    <div class="list" id="sessions"><p class="muted">불러오는 중…</p></div>
+  </section>
+
+  <section class="panel" id="formCard">
+    <h2>신청하기</h2>
+    <div class="picked" id="picked"></div>
+    <form id="regForm" novalidate>
+      <label for="regName">이름</label>
+      <input id="regName" maxlength="20" autocomplete="name" placeholder="홍길동">
+      <div class="row2">
+        <div><label for="regPin">비밀번호 (숫자 4자리)</label>
+          <input id="regPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></div>
+        <div><label for="regPin2">비밀번호 확인</label>
+          <input id="regPin2" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></div>
+      </div>
+      <button class="btn wide" id="regBtn" type="submit">신청하기</button>
+    </form>
+    <div id="regMsg" class="msg" hidden></div>
+  </section>
+
+  <section class="panel" id="mineCard">
+    <h2>내 신청 확인 · 취소</h2>
+    <form id="mineForm" class="inline" novalidate>
+      <label>이름<input id="mineName" maxlength="20" autocomplete="name"></label>
+      <label>비밀번호<input id="minePin" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></label>
+      <button class="btn" id="mineBtn" type="submit">조회</button>
+    </form>
+    <div id="mineMsg" class="msg" hidden></div>
+    <ul class="mine" id="mineList"></ul>
+  </section>
+</main>
+<footer class="wrap muted">문의: 공대야구부 운영진 · 비밀번호를 잊었거나 기한이 지난 뒤 못 오게 되면 운영진에게 바로 알려 주세요.</footer>
+
+<div class="sticky" id="sticky" hidden><span id="stickyText"></span><button class="btn" type="button" id="stickyBtn">신청하러 가기</button></div>
+
+<script>
+{
+/* ===== 설정 =====
+   실제 운영 값(레슨일·정원·시간·취소마감)은 구글 스프레드시트 '설정' 시트에서 바꿔요. 이 파일은 고칠 필요 없어요.
+   여기서 고칠 건 API_URL 한 줄뿐이에요. */
+const API_URL = 'https://script.google.com/macros/s/AKfycbxaSnDftNpQkFzrJm10beo1wYxErUroWp9e_YeNn3L-mTGFe_G4iDQso8U-cWucZjeC/exec';            // Apps Script 웹 앱 주소(https://script.google.com/macros/s/…/exec). 비우면 데모 모드
+const SERVER_VERSION = '1.1';  // Code.gs의 CODE_VERSION과 같아야 해요 (다르면 화면 위에 경고가 떠요)
+
+// 데모 모드 전용 값 (API_URL을 넣으면 쓰이지 않아요)
+const DEMO = {
+  CAPACITY: 12, START: '07:30', END: '09:30', CANCEL_DAYS: 1, MAX_FAILS: 5, LOCK_MINUTES: 10,
+  DATES: ['2027-01-03','2027-01-10','2027-01-17','2027-01-24','2027-01-31','2027-02-14','2027-02-21','2027-02-28']
+};
+
+/* ===== 시간·문자 도우미 (모두 한국 시간 기준) ===== */
+const DAY = 864e5, WD = ['일','월','화','수','목','금','토'];
+const kst = ms => { const d = new Date(ms + 9*36e5); return {m:d.getUTCMonth()+1, d:d.getUTCDate(), wd:WD[d.getUTCDay()], hh:d.getUTCHours(), mi:d.getUTCMinutes()}; };
+const pad = n => String(n).padStart(2,'0');
+const fmtDay = ms => { const k = kst(ms); return `${k.m}월 ${k.d}일 (${k.wd})`; };
+const fmtShort = ms => { const k = kst(ms); return `${k.m}/${k.d}(${k.wd})`; };
+const fmtTime = ms => { const k = kst(ms); return `${pad(k.hh)}:${pad(k.mi)}`; };
+const fmtFull = ms => `${fmtShort(ms)} ${fmtTime(ms)}`;
+const fmtCancelBy = ms => `${fmtShort(ms - 1)} 24:00`;          // 토 00:00 → "금 24:00"
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const normName = s => String(s || '').replace(/\s+/g, '');
+const NAME_RE = /^[가-힣a-zA-Z0-9()._·-]{2,20}$/;
+const PIN_RE = /^\d{4}$/;
+const $ = id => document.getElementById(id);
+
+/* ===== 데모 서버: Code.gs와 같은 규칙을 브라우저 안에서 흉내 ===== */
+const Demo = (() => {
+  const KEY = 'hk-winter-lesson-demo-v2';
+  let mem = {rows: [], offset: 0, fails: {}};
+  const load = () => { try { const s = localStorage.getItem(KEY); if (s) return JSON.parse(s); } catch (e) {} return mem; };
+  const save = db => { mem = db; try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {} };
+  const now = db => Date.now() + (db.offset || 0);
+  const hash = (n, p) => { let h = 2166136261; for (const ch of `demo|${n}|${p}`) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619); } return (h >>> 0).toString(16); };
+  const meta = () => DEMO.DATES.map((d, i) => ({id: d, no: i+1, date: d,
+    start: Date.parse(`${d}T${DEMO.START}:00+09:00`), end: Date.parse(`${d}T${DEMO.END}:00+09:00`),
+    cancelBy: Date.parse(`${d}T00:00:00+09:00`) - DEMO.CANCEL_DAYS*DAY}));
+  const active = db => db.rows.filter(r => r.status === 'active');
+  const fails = (db, n, t) => { const f = db.fails[n]; return f && f.exp > t ? f.count : 0; };
+  const addFail = (db, n, t) => { const c = fails(db, n, t) + 1; db.fails[n] = {count: c, exp: t + DEMO.LOCK_MINUTES*6e4}; return `(${c}/${DEMO.MAX_FAILS})`; };
+  const LOCKED = `비밀번호를 ${DEMO.MAX_FAILS}번 틀려서 ${DEMO.LOCK_MINUTES}분 동안 잠겼어요. 잠시 후 다시 해 주세요.`;
+  function creds(req) {
+    const n = normName(req.name), pin = String(req.pin || '');
+    if (!NAME_RE.test(n)) throw '이름은 2~20자 한글·영문·숫자로 입력해 주세요.';
+    if (!PIN_RE.test(pin)) throw '비밀번호는 숫자 4자리예요.';
+    if (fails(db0, n, t0) >= DEMO.MAX_FAILS) throw LOCKED;
+    return {n, pin};
+  }
+  let db0, t0;
+  const H = {
+    list(db, t) {
+      const act = active(db);
+      return {ok: true, now: t, capacity: DEMO.CAPACITY,
+        sessions: meta().map(s => { const names = act.filter(r => r.date === s.id).map(r => r.name); return {...s, count: names.length, names}; })};
+    },
+    register(db, t, req) {
+      const {n, pin} = creds(req), ms = meta(), byId = Object.fromEntries(ms.map(s => [s.id, s]));
+      const ids = [...new Set((req.sessionIds || []).map(String))].filter(id => byId[id]).sort();
+      if (!ids.length) throw '회차를 하나 이상 골라 주세요.';
+      const h = hash(n, pin), mine = active(db).filter(r => r.name === n);
+      if (mine.length && mine[0].pinHash !== h) throw `이 이름으로 이미 신청한 내역이 있어요. 처음 신청할 때 쓴 비밀번호를 넣어 주세요. ${addFail(db, n, t)}`;
+      delete db.fails[n];
+      const results = ids.map(id => {
+        const s = byId[id], cnt = active(db).filter(r => r.date === id).length;
+        if (t >= s.start) return {id, ok: false, message: '신청 마감 (레슨 시작 시각 지남)'};
+        if (mine.some(r => r.date === id)) return {id, ok: false, message: '이미 신청되어 있어요'};
+        if (cnt >= DEMO.CAPACITY) return {id, ok: false, message: '정원이 다 찼어요'};
+        db.rows.push({ts: t, date: id, name: n, pinHash: h, status: 'active'});
+        return {id, ok: true, message: `신청 완료 (${cnt+1}/${DEMO.CAPACITY})`};
+      });
+      return {ok: true, name: n, results};
+    },
+    mine(db, t, req) {
+      const {n, pin} = creds(req);
+      const rows = active(db).filter(r => r.name === n);
+      if (!rows.length) return {ok: true, name: n, sessionIds: []};
+      if (rows[0].pinHash !== hash(n, pin)) throw `비밀번호가 맞지 않아요. ${addFail(db, n, t)}`;
+      delete db.fails[n];
+      return {ok: true, name: n, sessionIds: rows.map(r => r.date).sort()};
+    },
+    cancel(db, t, req) {
+      const {n, pin} = creds(req);
+      const id = String(req.sessionId || ''), s = meta().find(x => x.id === id);
+      if (!s) throw '잘못된 회차예요.';
+      const row = active(db).find(r => r.name === n && r.date === id);
+      if (!row) throw '이 회차에 신청한 내역이 없어요.';
+      if (row.pinHash !== hash(n, pin)) throw `비밀번호가 맞지 않아요. ${addFail(db, n, t)}`;
+      delete db.fails[n];
+      if (t >= s.cancelBy) throw `취소 기한(${fmtCancelBy(s.cancelBy)})이 지났어요. 못 오게 되면 운영진에게 직접 알려 주세요.`;
+      row.status = 'cancelled'; row.cancelledAt = t;
+      return {ok: true, message: `${s.no}회차 ${fmtShort(s.start)} 신청을 취소했어요.`};
+    }
+  };
+  const SAMPLE = ['김민준','이서준','박도윤','최예준','정시우','강하준','조주원','윤지호','장지후','임준서','한건우','오현우','서우진','신선우','권연우'];
+  return {
+    async call(action, payload) {
+      await new Promise(r => setTimeout(r, 120 + Math.random()*150));
+      const db = load(), t = now(db);
+      db0 = db; t0 = t;
+      let res;
+      try { res = H[action](db, t, payload || {}); } catch (e) { res = {ok: false, message: String(e)}; }
+      save(db);
+      res.version = SERVER_VERSION;
+      return res;
+    },
+    meta, now: () => now(load()), shifted: () => !!load().offset,
+    setTime(ms) { const db = load(); db.offset = ms == null ? 0 : ms - Date.now(); save(db); },
+    reset() { save({rows: [], offset: load().offset || 0, fails: {}}); },
+    seed() {
+      const db = {rows: [], offset: load().offset || 0, fails: {}}, t = now(db), d = DEMO.DATES;
+      const add = (date, k) => SAMPLE.slice(0, k).forEach((n, i) => db.rows.push({ts: t+i, date, name: n, pinHash: hash(n, '1234'), status: 'active'}));
+      add(d[0], 11); add(d[1], 12); add(d[2], 5); add(d[5], 9);
+      save(db);
+    }
+  };
+})();
+
+/* ===== 실제 서버 (Apps Script) ===== */
+async function remoteCall(action, payload) {
+  // Content-Type을 지정하지 않으면 text/plain으로 가서 CORS 사전요청 없이 동작해요.
+  const res = await fetch(API_URL, {method: 'POST', body: JSON.stringify({action, ...(payload || {})})});
+  if (!res.ok) throw new Error(`서버 응답 오류 ${res.status}`);
+  return res.json();
+}
+let netFailed = false;
+async function call(action, payload) {
+  try { const r = API_URL ? await remoteCall(action, payload) : await Demo.call(action, payload); netFailed = false; return r; }
+  catch (e) { netFailed = true; checkAdmin(); return {ok: false, message: `서버에 연결하지 못했어요. 잠시 후 다시 해 주세요. (${e.message || e})`}; }
+}
+
+/* ===== 관리자용 경고: 배포 실수를 화면에서 바로 알 수 있게 ===== */
+let serverVersion = null;
+function checkAdmin() {
+  const w = [];
+  if (API_URL && !/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(API_URL.trim()))
+    w.push('API_URL이 …/exec 로 끝나는 웹 앱 주소가 아니에요. (/dev 주소는 본인만 접속돼요)');
+  if (netFailed && API_URL)
+    w.push('서버 연결 실패: Apps Script 배포의 “액세스 권한이 있는 사용자”가 <b>모든 사용자</b>인지 확인하세요.');
+  if (serverVersion && serverVersion !== SERVER_VERSION)
+    w.push(`서버 코드 버전(v${esc(serverVersion)})이 화면 버전(v${SERVER_VERSION})과 달라요. Code.gs를 고쳤다면 <b>배포 관리 → ✏️ → 새 버전</b>으로 다시 배포했는지, API_URL이 그 배포 주소인지 확인하세요.`);
+  $('adminWarn').hidden = !w.length;
+  $('adminWarn').innerHTML = w.length ? `<div class="wrap"><b>운영진 확인 필요</b><ul>${w.map(x => `<li>${x}</li>`).join('')}</ul></div>` : '';
+}
+
+/* ===== 화면 ===== */
+const state = {sessions: [], skew: 0, capacity: DEMO.CAPACITY, selected: new Set(), open: new Set(), mine: null, confirm: null, loaded: false};
+const nowEst = () => Date.now() + state.skew;
+const byId = () => Object.fromEntries(state.sessions.map(s => [s.id, s]));
+
+function statusOf(s, t) {
+  if (t >= s.end) return {key: 'done', label: '종료', sel: false};
+  if (t >= s.start) return {key: 'closed', label: '신청 마감', sel: false};
+  const left = state.capacity - s.count;
+  if (left <= 0) return {key: 'full', label: '정원 마감', sel: false};
+  if (left <= 3) return {key: 'few', label: `${left}자리 남음`, sel: true};
+  return {key: 'open', label: '모집 중', sel: true};
+}
+
+// 헤더·규칙 문구도 서버 설정값으로 채워서, 설정 시트만 바꿔도 화면 설명이 같이 바뀌게
+function renderInfo() {
+  const s = state.sessions[0]; if (!s) return;
+  const days = Math.round((Date.parse(`${s.date}T00:00:00+09:00`) - s.cancelBy) / DAY), wd = kst(s.cancelBy - 1).wd;
+  $('hdrTime').textContent = `${fmtTime(s.start)}–${fmtTime(s.end)}`;
+  $('hdrCap').textContent = `${state.capacity}명`;
+  $('ruleStart').textContent = `${kst(s.start).wd} ${fmtTime(s.start)}`;
+  $('ruleCancel').innerHTML = `${days === 1 ? '레슨 전날' : days === 0 ? '레슨 당일' : `레슨 ${days}일 전`} 0시, 즉 <b>${wd}요일 밤 12시</b>`;
+}
+
+function renderSessions() {
+  const t = nowEst(), cap = state.capacity, me = state.mine && state.mine.name;
+  $('clock').textContent = `${fmtFull(t)} 기준`;
+  if (!state.loaded) return;
+  $('sessions').innerHTML = state.sessions.map(s => {
+    const st = statusOf(s, t), sel = state.selected.has(s.id), open = state.open.has(s.id);
+    const names = s.names.map(n => `<li class="${n === me ? 'me' : ''}">${esc(n)}</li>`).join('') || '<li class="empty muted">아직 신청자가 없어요</li>';
+    return `<article class="sess st-${st.key}${sel ? ' is-sel' : ''}">
+      <button class="main" type="button" data-pick="${esc(s.id)}" ${st.sel ? '' : 'disabled'} aria-pressed="${sel}">
+        <span class="chk" aria-hidden="true"></span>
+        <span><span class="round">${s.no}회차</span><span class="date">${fmtDay(s.start)}</span>
+          <span class="sub">${fmtTime(s.start)}–${fmtTime(s.end)} · <span style="white-space:nowrap">취소 ${fmtCancelBy(s.cancelBy)}까지</span></span></span>
+        <span class="side"><span class="badge">${st.label}</span><span class="count"><b>${s.count}</b> / ${cap}</span></span>
+      </button>
+      <div class="bar"><i style="width:${Math.min(100, s.count / cap * 100)}%"></i></div>
+      <button class="toggle" type="button" data-names="${esc(s.id)}" aria-expanded="${open}">신청자 ${s.count}명 ${open ? '접기 ▴' : '보기 ▾'}</button>
+      ${open ? `<ol class="names">${names}</ol>` : ''}
+    </article>`;
+  }).join('') || '<p class="muted">예정된 레슨이 없어요.</p>';
+}
+
+function renderPicked() {
+  const ids = [...state.selected].sort(), m = byId();
+  $('picked').innerHTML = ids.length
+    ? ids.map(id => `<span>${m[id].no}회차 ${fmtShort(m[id].start)}</span>`).join('')
+    : '<span class="muted" style="background:none;padding:0">위에서 참가할 회차를 골라 주세요 (여러 개 가능)</span>';
+  $('regBtn').disabled = !ids.length;
+  $('regBtn').textContent = ids.length ? `${ids.length}개 회차 신청하기` : '신청하기';
+  $('sticky').hidden = !ids.length;
+  $('stickyText').textContent = `${ids.length}개 회차 선택됨`;
+}
+
+function renderMine() {
+  const list = $('mineList');
+  if (!state.mine || !state.mine.ids.length) { list.innerHTML = ''; return; }
+  const t = nowEst(), m = byId();
+  list.innerHTML = state.mine.ids.map(id => {
+    const s = m[id]; if (!s) return '';
+    let action;
+    if (t >= s.end) action = '<span class="muted">완료</span>';
+    else if (t >= s.cancelBy) action = '<span class="muted">취소 기한 지남</span>';
+    else if (state.confirm === id) action = `<button class="btn danger" type="button" data-cancel="${esc(id)}">정말 취소할까요?</button>`;
+    else action = `<button class="btn ghost" type="button" data-cancel="${esc(id)}">취소</button>`;
+    return `<li><span><b>${s.no}회차 · ${fmtDay(s.start)}</b><small>취소 ${fmtCancelBy(s.cancelBy)}까지</small></span>${action}</li>`;
+  }).join('');
+}
+
+function render() {
+  const t = nowEst(), m = byId();
+  for (const id of [...state.selected]) if (!m[id] || !statusOf(m[id], t).sel) state.selected.delete(id);
+  renderInfo(); renderSessions(); renderPicked(); renderMine(); renderDemo();
+}
+
+function msg(el, kind, html) { el.hidden = false; el.className = `msg ${kind}`; el.innerHTML = html; }
+
+async function refresh() {
+  const r = await call('list');
+  if (r.version) serverVersion = r.version;
+  checkAdmin();
+  if (!r.ok) { if (!state.loaded) $('sessions').innerHTML = `<p class="msg bad">${esc(r.message)}</p>`; return; }
+  Object.assign(state, {sessions: r.sessions, skew: r.now - Date.now(), capacity: r.capacity, loaded: true});
+  render();
+}
+
+async function loadMine(name, pin, quiet) {
+  const r = await call('mine', {name, pin});
+  if (!r.ok) { state.mine = null; renderMine(); return msg($('mineMsg'), 'bad', esc(r.message)); }
+  state.mine = {name: r.name, pin, ids: r.sessionIds};
+  if (!quiet || r.sessionIds.length) msg($('mineMsg'), r.sessionIds.length ? 'good' : '', r.sessionIds.length ? `<b>${esc(r.name)}</b>님은 ${r.sessionIds.length}개 회차에 신청되어 있어요.` : '신청한 내역이 없어요.');
+  render();
+}
+
+async function busy(btn, fn) { const txt = btn.textContent; btn.disabled = true; btn.textContent = '처리 중…'; try { await fn(); } finally { btn.textContent = txt; btn.disabled = false; renderPicked(); } }
+
+/* ===== 이벤트 ===== */
+$('sessions').addEventListener('click', e => {
+  const pick = e.target.closest('[data-pick]'), names = e.target.closest('[data-names]');
+  if (pick && !pick.disabled) { const id = pick.dataset.pick; state.selected.has(id) ? state.selected.delete(id) : state.selected.add(id); render(); }
+  if (names) { const id = names.dataset.names; state.open.has(id) ? state.open.delete(id) : state.open.add(id); renderSessions(); }
+});
+
+$('regForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = normName($('regName').value), pin = $('regPin').value, pin2 = $('regPin2').value, el = $('regMsg');
+  if (!state.selected.size) return msg(el, 'bad', '참가할 회차를 먼저 골라 주세요.');
+  if (!NAME_RE.test(name)) return msg(el, 'bad', '이름은 2~20자 한글·영문·숫자로 입력해 주세요.');
+  if (!PIN_RE.test(pin)) return msg(el, 'bad', '비밀번호는 숫자 4자리로 입력해 주세요.');
+  if (pin !== pin2) return msg(el, 'bad', '비밀번호 확인이 일치하지 않아요.');
+  busy($('regBtn'), async () => {
+    const r = await call('register', {sessionIds: [...state.selected], name, pin});
+    if (!r.ok) return msg(el, 'bad', esc(r.message));
+    const m = byId(), okN = r.results.filter(x => x.ok).length;
+    r.results.forEach(x => { if (x.ok) state.selected.delete(x.id); });
+    msg(el, okN ? 'good' : 'bad', `<b>${okN ? `${esc(r.name)}님, ${okN}개 회차 신청이 끝났어요.` : '신청된 회차가 없어요.'}</b><ul>${
+      r.results.map(x => `<li><span class="${x.ok ? 'o' : 'x'}">${x.ok ? '✓' : '✕'}</span> ${m[x.id] ? `${m[x.id].no}회차 ${fmtShort(m[x.id].start)}` : esc(x.id)}: ${esc(x.message)}</li>`).join('')}</ul>${
+      okN ? '<p style="margin:6px 0 0">취소하려면 아래 ‘내 신청 확인’에서 이름과 비밀번호를 넣어 주세요.</p>' : ''}`);
+    $('regPin').value = $('regPin2').value = '';
+    $('mineName').value = r.name;
+    await refresh();
+    if (okN) await loadMine(r.name, pin, true);
+  });
+});
+
+$('mineForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = normName($('mineName').value), pin = $('minePin').value;
+  if (!NAME_RE.test(name) || !PIN_RE.test(pin)) return msg($('mineMsg'), 'bad', '이름과 비밀번호 4자리를 입력해 주세요.');
+  busy($('mineBtn'), () => loadMine(name, pin));
+});
+
+let confirmTimer;
+$('mineList').addEventListener('click', async e => {
+  const b = e.target.closest('[data-cancel]'); if (!b) return;
+  const id = b.dataset.cancel;
+  if (state.confirm !== id) { state.confirm = id; renderMine(); clearTimeout(confirmTimer); confirmTimer = setTimeout(() => { state.confirm = null; renderMine(); }, 4000); return; }
+  state.confirm = null; b.disabled = true; b.textContent = '취소 중…';
+  const r = await call('cancel', {sessionId: id, name: state.mine.name, pin: state.mine.pin});
+  await refresh();
+  await loadMine(state.mine.name, state.mine.pin, true);
+  msg($('mineMsg'), r.ok ? 'good' : 'bad', esc(r.message));
+});
+
+$('stickyBtn').addEventListener('click', () => { $('formCard').scrollIntoView({behavior: 'smooth', block: 'start'}); setTimeout(() => $('regName').focus({preventScroll: true}), 400); });
+
+/* ===== 데모 패널 ===== */
+function renderDemo() {
+  if (API_URL) return;
+  $('demo').hidden = false;
+  $('demoNow').textContent = `${fmtFull(Demo.now())}${Demo.shifted() ? ' (가상)' : ''}`;
+}
+if (!API_URL) {
+  const s1 = Demo.meta()[0];
+  const presets = [['실제 시각', null], ['1회차 취소마감 1분 전', s1.cancelBy - 6e4], ['취소마감 1분 후', s1.cancelBy + 6e4], ['신청마감 1분 전', s1.start - 6e4], ['레슨 시작 후', s1.start + 6e4]];
+  $('demoPresets').innerHTML = presets.map((p, i) => `<button type="button" data-p="${i}">${p[0]}</button>`).join('');
+  $('demoPresets').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) { Demo.setTime(presets[+b.dataset.p][1]); refresh(); } });
+  $('demoApply').addEventListener('click', () => { const v = $('demoCustom').value; if (v) { Demo.setTime(Date.parse(`${v}:00+09:00`)); refresh(); } });
+  $('demoSeed').addEventListener('click', () => { Demo.seed(); state.mine = null; $('mineMsg').hidden = true; refresh(); });
+  $('demoReset').addEventListener('click', () => { Demo.reset(); state.mine = null; state.selected.clear(); $('mineMsg').hidden = true; $('regMsg').hidden = true; refresh(); });
+}
+
+checkAdmin();
+refresh();
+setInterval(renderSessions, 15e3);
+setInterval(refresh, 30e3);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+}
+</script>
+</body>
+</html>
