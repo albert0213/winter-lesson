@@ -15,13 +15,19 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@800&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: 동아리 공지처럼 담백하고 친근하게, 폰에서 10초 안에 신청 끝
    IDEA: 야구공 실밥 + 출석 명단표. 회차 카드가 곧 명단 한 장
    PICTURE: 8회차 카드 목록 자체(정원 막대, 남은 자리)
-   COLOUR and TYPE: 흰 바탕, 로고의 남색(#0e1d3e) 헤더 필드, 로고 주황 강조. Gothic A1 한 벌
+   COLOUR and TYPE: 흰 바탕, 로고의 남색(#0e1d3e) 헤더 필드, 로고 주황 강조. 위쪽은 Gothic A1 + Noto Sans KR, 회차 선택부터 에스코어드림
    LAYOUT: 한 열, 최대 720px. 헤더 → 규칙 → 회차 → 신청 → 내 신청 */
+/* 글꼴: 헤더·규칙 안내(.top)는 Gothic A1(제목) + Noto Sans KR(본문), '회차 선택'부터 아래는 에스코어드림(S-Core 무료 글꼴, 눈누 CDN) */
+@font-face{font-family:"S-CoreDream";font-weight:400;font-display:swap;src:url(https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/S-CoreDream-4Regular.woff) format("woff")}
+@font-face{font-family:"S-CoreDream";font-weight:500;font-display:swap;src:url(https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/S-CoreDream-5Medium.woff) format("woff")}
+@font-face{font-family:"S-CoreDream";font-weight:700;font-display:swap;src:url(https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/S-CoreDream-6Bold.woff) format("woff")}
+@font-face{font-family:"S-CoreDream";font-weight:800;font-display:swap;src:url(https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/S-CoreDream-7ExtraBold.woff) format("woff")}
 :root{color-scheme:light dark;
   --bg:light-dark(#ffffff,#0f1420);--panel:light-dark(#f4f5f8,#171d2b);--card:light-dark(#ffffff,#1b2232);
   --ink:light-dark(#141a2a,#e8ebf2);--muted:light-dark(#5d6577,#9aa3b5);--line:light-dark(#e1e4ea,#2a3245);
@@ -30,7 +36,9 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Gothic A1",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "S-CoreDream",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+.top{font-family:"Noto Sans KR",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;line-height:1.55}
+.top h1{font-family:"Gothic A1","Noto Sans KR",sans-serif}
 .wrap{max-width:720px;margin:0 auto;padding:0 16px}
 .hero{background:var(--navy);color:#fff;padding:28px 0 26px;position:relative;overflow:hidden}
 .hero::after{content:"";position:absolute;right:-70px;top:-60px;width:230px;height:230px;border-radius:50%;border:2px dashed rgba(221,96,40,.5);box-shadow:inset 0 0 0 26px rgba(255,255,255,.04)}
@@ -135,7 +143,7 @@ footer{padding:20px 0 90px;font-size:13px}
 
 <div id="adminWarn" class="warn" hidden></div>
 
-<header class="hero">
+<header class="hero top">
   <div class="wrap">
     <div class="brandrow">
       <img class="logo" src="logo.png" alt="공대야구부 로고" width="72" height="72">
@@ -151,7 +159,7 @@ footer{padding:20px 0 90px;font-size:13px}
 </header>
 
 <main class="wrap">
-  <section class="panel">
+  <section class="panel top">
     <ul class="rules">
       <li><b>신청</b>: 레슨 시작(<span id="ruleStart">일 07:30</span>) 전까지 선착순. 취소가 나오면 자리가 다시 열려요.</li>
       <li><b>취소</b>: <span id="ruleCancel">레슨 전날 0시, 즉 <b>금요일 밤 12시</b></span>까지</li>
