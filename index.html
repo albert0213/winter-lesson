@@ -4,12 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>동계레슨 참가 신청</title>
+<meta name="description" content="공대야구부 동계 레슨(HK베이스볼 봉천동, 매주 일요일 07:30) 참가 신청">
+<meta property="og:type" content="website">
+<meta property="og:title" content="공대야구부 동계 레슨 참가 신청">
+<meta property="og:description" content="HK베이스볼(봉천동) · 매주 일요일 07:30–09:30 · 회차당 12명 선착순">
+<meta property="og:image" content="https://albert0213.github.io/winter-lesson/og.png">
+<meta property="og:url" content="https://albert0213.github.io/winter-lesson/">
+<meta name="theme-color" content="#0e1d3e">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <style>
 /* VOICE: 동아리 공지처럼 담백하고 친근하게, 폰에서 10초 안에 신청 끝
    IDEA: 야구공 실밥 + 출석 명단표. 회차 카드가 곧 명단 한 장
    PICTURE: 8회차 카드 목록 자체(정원 막대, 남은 자리)
-   COLOUR and TYPE: 흰 바탕, 짙은 남색 잉크/헤더 필드, 실밥 빨강 하나. 에스코어드림 한 벌
+   COLOUR and TYPE: 흰 바탕, 로고의 남색(#0e1d3e) 헤더 필드, 로고 주황 강조. 에스코어드림 한 벌
    LAYOUT: 한 열, 최대 720px. 헤더 → 규칙 → 회차 → 신청 → 내 신청 */
 /* 에스코어드림 (S-Core 무료 글꼴, 눈누 CDN) – 굵기별로 필요한 파일만 내려받고, 받기 전엔 기본 글꼴로 먼저 보여 줌 */
 @font-face{font-family:"S-CoreDream";font-weight:400;font-display:swap;src:url(https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/S-CoreDream-4Regular.woff) format("woff")}
@@ -19,18 +28,20 @@
 :root{color-scheme:light dark;
   --bg:light-dark(#ffffff,#0f1420);--panel:light-dark(#f4f5f8,#171d2b);--card:light-dark(#ffffff,#1b2232);
   --ink:light-dark(#141a2a,#e8ebf2);--muted:light-dark(#5d6577,#9aa3b5);--line:light-dark(#e1e4ea,#2a3245);
-  --navy:#16233f;--navy2:#23365f;--red:light-dark(#c8302b,#ff6a5f);--ok:light-dark(#18794e,#4cc38a);--warn:light-dark(#a15c00,#f0a64a);
-  --sel:light-dark(#eaf0ff,#22304f);--btn:light-dark(#16233f,#3a5ba8);--focus:light-dark(#2f5bd3,#8fb0ff)}
+  --navy:#0e1d3e;--navy2:#23365f;--brand:light-dark(#dd6028,#f08a4f);--red:light-dark(#c8302b,#ff6a5f);--ok:light-dark(#18794e,#4cc38a);--warn:light-dark(#a15c00,#f0a64a);
+  --sel:light-dark(#eaf0ff,#22304f);--btn:light-dark(#0e1d3e,#3a5ba8);--focus:light-dark(#2f5bd3,#8fb0ff)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "S-CoreDream",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
 .wrap{max-width:720px;margin:0 auto;padding:0 16px}
 .hero{background:var(--navy);color:#fff;padding:28px 0 26px;position:relative;overflow:hidden}
-.hero::after{content:"";position:absolute;right:-70px;top:-60px;width:230px;height:230px;border-radius:50%;border:2px dashed rgba(255,106,95,.45);box-shadow:inset 0 0 0 26px rgba(255,255,255,.04)}
+.hero::after{content:"";position:absolute;right:-70px;top:-60px;width:230px;height:230px;border-radius:50%;border:2px dashed rgba(221,96,40,.5);box-shadow:inset 0 0 0 26px rgba(255,255,255,.04)}
 .hero .wrap{position:relative;z-index:1}
-.club{margin:0 0 6px;font-size:14px;color:#c9d3ea}
-h1{margin:0;font-size:clamp(30px,7vw,40px);line-height:1.08;font-weight:800;text-wrap:balance}
+.brandrow{display:flex;align-items:center;gap:14px}
+.logo{width:72px;height:72px;flex:none;display:block}
+.club{margin:0 0 4px;font-size:14px;color:#c9d3ea}
+h1{margin:0;font-size:clamp(24px,7vw,40px);line-height:1.08;font-weight:800;text-wrap:balance}
 .meta{display:flex;flex-wrap:wrap;gap:6px 18px;margin:14px 0 0;padding:0;list-style:none;font-size:15px;color:#dfe6f6}
 .meta b{color:#fff}
 section{margin:22px 0}
@@ -50,7 +61,7 @@ h2{font-size:20px;margin:0 0 10px;font-weight:700}
 .is-sel .chk{background:var(--focus);border-color:var(--focus)}
 .is-sel .chk::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
 .main[disabled] .chk{opacity:.35}
-.round{font-size:13px;font-weight:700;color:var(--red)}
+.round{font-size:13px;font-weight:700;color:var(--brand)}
 .date{display:block;font-size:18px;font-weight:700;line-height:1.25}
 .sub{display:block;font-size:13px;color:var(--muted)}
 .side{text-align:right;white-space:nowrap}
@@ -104,7 +115,7 @@ footer{padding:20px 0 90px;font-size:13px}
 .note{margin:8px 0 0;font-size:13px;color:var(--muted);text-align:center}
 .warn{background:#7a1d18;color:#fff;font-size:14px}.warn .wrap{padding-top:10px;padding-bottom:10px}.warn ul{margin:4px 0 0;padding-left:18px}
 @media(max-width:600px){.inline{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.inline .btn{grid-column:1/-1}.date{font-size:17px}
-  .hero{padding:22px 0 20px}.hero::after{width:170px;height:170px;right:-80px;top:-70px}.rules{font-size:15px}.rules li{margin:2px 0}section{margin:18px 0}}
+  .hero{padding:20px 0 18px}.logo{width:60px;height:60px}.brandrow{gap:12px}.hero::after{width:170px;height:170px;right:-80px;top:-70px}.rules{font-size:15px}.rules li{margin:2px 0}section{margin:18px 0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -129,8 +140,11 @@ footer{padding:20px 0 90px;font-size:13px}
 
 <header class="hero">
   <div class="wrap">
-    <p class="club">공대야구부 · 2027 겨울</p>
-    <h1>동계 레슨 참가 신청</h1>
+    <div class="brandrow">
+      <img class="logo" src="logo.png" alt="공대야구부 로고" width="72" height="72">
+      <div><p class="club">공대야구부 · 2027 겨울</p>
+      <h1>동계 레슨 참가 신청</h1></div>
+    </div>
     <ul class="meta">
       <li><b>HK베이스볼</b> 봉천동</li>
       <li>매주 일요일 <b id="hdrTime">07:30–09:30</b></li>
